@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { CreateTicketDto } from './dto/create-ticket.dto.js';
 import { Ticket } from './ticket.interface.js';
 
 @Injectable()
@@ -29,9 +30,19 @@ export class TicketsService {
       createdAt: '2023-01-03T00:00:00Z',
     },
   ];
+  private nextTicketId = 4;
 
-  getTickets() {
-    return this.tickets;
+  getTickets(status?: Ticket['status'], priority?: Ticket['priority']) {
+    let tickets = this.tickets;
+
+    if (status) {
+      tickets = tickets.filter((ticket) => ticket.status === status);
+    }
+    if (priority) {
+      tickets = tickets.filter((ticket) => ticket.priority === priority);
+    }
+
+    return tickets;
   }
 
   getTicketById(id: number) {
@@ -40,5 +51,19 @@ export class TicketsService {
       throw new NotFoundException(`Ticket with id ${id} not found`);
     }
     return ticket;
+  }
+
+  createTicket(createTicketDto: CreateTicketDto) {
+    const newTicket: Ticket = {
+      id: this.nextTicketId++,
+      title: createTicketDto.title,
+      description: createTicketDto.description,
+      priority: createTicketDto.priority,
+      status: 'open',
+      createdAt: new Date().toISOString(),
+    };
+
+    this.tickets.push(newTicket);
+    return newTicket;
   }
 }
