@@ -1,5 +1,12 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { ChangeTicketStatusDto } from './dto/change-ticket-status.dto.js';
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
+import { FilterTicketsQueryDto } from './dto/filter-tickets-query.dto.js';
+import { UpdateTicketDto } from './dto/update-ticket.dto.js';
 import { Ticket } from './ticket.interface.js';
 
 @Injectable()
@@ -32,14 +39,18 @@ export class TicketsService {
   ];
   private nextTicketId = 4;
 
-  getTickets(status?: Ticket['status'], priority?: Ticket['priority']) {
+  getTickets(filterTicketsQueryDto: FilterTicketsQueryDto) {
     let tickets = this.tickets;
 
-    if (status) {
-      tickets = tickets.filter((ticket) => ticket.status === status);
+    if (filterTicketsQueryDto?.status) {
+      tickets = tickets.filter(
+        (ticket) => ticket.status === filterTicketsQueryDto.status,
+      );
     }
-    if (priority) {
-      tickets = tickets.filter((ticket) => ticket.priority === priority);
+    if (filterTicketsQueryDto?.priority) {
+      tickets = tickets.filter(
+        (ticket) => ticket.priority === filterTicketsQueryDto.priority,
+      );
     }
 
     return tickets;
@@ -65,5 +76,27 @@ export class TicketsService {
 
     this.tickets.push(newTicket);
     return newTicket;
+  }
+
+  updateTicket(id: number, updateTicketDto: UpdateTicketDto) {
+    const ticket = this.getTicketById(id);
+    if (ticket.status === 'closed') {
+      throw new BadRequestException(
+        `Ticket with id ${id} is closed and cannot be updated`,
+      );
+    }
+
+    Object.assign(ticket, updateTicketDto);
+    return ticket;
+  }
+
+  changeTicketStatus(id: number, changeTicketStatusDto: ChangeTicketStatusDto) {
+    const ticket = this.getTicketById(id);
+    if (!ticket) {
+      throw new NotFoundException(`Ticket with id ${id} not found`);
+    }
+
+    ticket.status = changeTicketStatusDto.status;
+    return ticket;
   }
 }

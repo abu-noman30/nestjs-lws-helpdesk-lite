@@ -1,17 +1,27 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
-import { Ticket } from './ticket.interface.js';
-import { TicketsService } from './tickets.service.js';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { ChangeTicketStatusDto } from './dto/change-ticket-status.dto.js';
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
+import { FilterTicketsQueryDto } from './dto/filter-tickets-query.dto.js';
+import { UpdateTicketDto } from './dto/update-ticket.dto.js';
+import { StaffGuard } from './guard/staff.guard.js';
+import { TicketsService } from './tickets.service.js';
 
 @Controller('tickets')
 export class TicketsController {
   constructor(private readonly ticketsService: TicketsService) {}
   @Get()
-  getTickets(
-    @Query('status') status?: Ticket['status'],
-    @Query('priority') priority?: Ticket['priority'],
-  ) {
-    return this.ticketsService.getTickets(status, priority);
+  getTickets(@Query() filterTicketsQueryDto: FilterTicketsQueryDto) {
+    return this.ticketsService.getTickets(filterTicketsQueryDto);
   }
 
   @Get(':id')
@@ -22,5 +32,22 @@ export class TicketsController {
   @Post()
   createTicket(@Body() createTicketDto: CreateTicketDto) {
     return this.ticketsService.createTicket(createTicketDto);
+  }
+
+  @Patch(':id')
+  updateTicket(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateTicketDto: UpdateTicketDto,
+  ) {
+    return this.ticketsService.updateTicket(id, updateTicketDto);
+  }
+
+  @UseGuards(StaffGuard)
+  @Patch(':id/status')
+  changeTicketStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() changeTicketStatusDto: ChangeTicketStatusDto,
+  ) {
+    return this.ticketsService.changeTicketStatus(id, changeTicketStatusDto);
   }
 }
