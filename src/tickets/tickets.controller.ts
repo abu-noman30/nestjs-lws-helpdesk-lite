@@ -14,6 +14,7 @@ import { CreateTicketDto } from './dto/create-ticket.dto.js';
 import { FilterTicketsQueryDto } from './dto/filter-tickets-query.dto.js';
 import { UpdateTicketDto } from './dto/update-ticket.dto.js';
 import { StaffGuard } from './guard/staff.guard.js';
+import { PositiveIdPipe } from './pipes/positive-id.pipe.js';
 import { TicketsService } from './tickets.service.js';
 
 @Controller('tickets')
@@ -25,7 +26,7 @@ export class TicketsController {
   }
 
   @Get(':id')
-  getTicketById(@Param('id', ParseIntPipe) id: number) {
+  getTicketById(@Param('id', ParseIntPipe, PositiveIdPipe) id: number) {
     return this.ticketsService.getTicketById(id);
   }
 

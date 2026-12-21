@@ -3,10 +3,12 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 import { ChangeTicketStatusDto } from './dto/change-ticket-status.dto.js';
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
 import { FilterTicketsQueryDto } from './dto/filter-tickets-query.dto.js';
 import { UpdateTicketDto } from './dto/update-ticket.dto.js';
+import { TicketEntity } from './entities/ticket.entity.js';
 import { Ticket } from './ticket.interface.js';
 
 @Injectable()
@@ -39,7 +41,12 @@ export class TicketsService {
   ];
   private nextTicketId = 4;
 
-  getTickets(filterTicketsQueryDto: FilterTicketsQueryDto) {
+  constructor(
+    @InjectRepository(TicketEntity)
+    private ticketRepository: typeof TicketEntity,
+  ) {}
+
+  async getTickets(filterTicketsQueryDto: FilterTicketsQueryDto): Promise<Ticket[]> {
     let tickets = this.tickets;
 
     if (filterTicketsQueryDto?.status) {
